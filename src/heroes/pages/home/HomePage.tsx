@@ -1,4 +1,5 @@
-// Componentes de pestañas para organizar el contenido por categorías.
+
+ // Componentes de pestañas para organizar el contenido por categorías.
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 // Componentes reutilizables para la presentación de la página.
@@ -18,7 +19,7 @@ import { usePaginatedHero } from '@/heroes/hooks/usePaginatedHero';
 
 // Hook de React Router para consultar y modificar los parámetros de la URL.
 import { useSearchParams } from 'react-router';
-
+import { useHeroSummary } from '@/heroes/hooks/useHeroSummary';
 
 /**
  * Página principal de la aplicación.
@@ -50,6 +51,8 @@ export const HomePage = () => {
   // El operador + convierte los valores de página y límite de string a number.
   const { data: heroesResponse } = usePaginatedHero(+page, +limit, category);
 
+  const { data: summary } = useHeroSummary();
+
 
   return (
     <>
@@ -69,24 +72,54 @@ export const HomePage = () => {
         {/* Navegación por categorías mediante pestañas controladas. */}
         <Tabs value={selectedTab} className="mb-8">
           <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="all" onClick={() => setSearchParams('all')}>
-              All Characters (16)
+            <TabsTrigger value="all"
+            onClick={() =>
+                setSearchParams((prev) => {
+                  prev.set('tab', 'all');
+                  prev.set('category', 'all');
+                  prev.set('page', '1');
+                  return prev;
+                })
+              }
+            >
+              All Characters ({summary?.totalHeroes})
             </TabsTrigger>
             <TabsTrigger
               value="favorites"
               className="flex items-center gap-2"
-              onClick={() => setSearchParams('favorites')}
+              onClick={() =>
+                setSearchParams((prev) => {
+                  prev.set('tab', 'favorites');
+                  return prev;
+                })
+              }
             >
               Favorites (3)
             </TabsTrigger>
-            <TabsTrigger value="heroes" onClick={() => setSearchParams('heroes')}>
-              Heroes (12)
+            <TabsTrigger value="heroes"
+            onClick={() =>
+                setSearchParams((prev) => {
+                  prev.set('tab', 'heroes');
+                  prev.set('category', 'hero');
+                  prev.set('page', '1');
+                  return prev;
+                })
+              }
+            >
+              Heroes ({summary?.heroCount})
             </TabsTrigger>
             <TabsTrigger
               value="villains"
-              onClick={() => setSearchParams('villains')}
+              onClick={() =>
+                setSearchParams((prev) => {
+                  prev.set('tab', 'villains');
+                  prev.set('category', 'villain');
+                  prev.set('page', '1');
+                  return prev;
+                })
+              }
             >
-              Villains (2)
+              Villains ({summary?.villainCount})
             </TabsTrigger>
           </TabsList>
 

@@ -1,56 +1,50 @@
-// Importa la instancia de Axios configurada para realizar peticiones a la API.
-import { heroApi } from '../api/hero.api';
 
-// Importa el tipo que define la estructura de la respuesta de la API.
+import { heroApi } from '../api/hero.api';
 import type { HeroesResponse } from '../types/get-heroes.response';
 
-// URL base del servidor, obtenida desde las variables de entorno.
+// URL base del servidor para construir las rutas completas de las imágenes.
 const BASE_URL = import.meta.env.VITE_API_URL;
 
 /**
- * Obtiene una lista de héroes según la página, cantidad y categoría seleccionadas.
+ * Obtiene una lista paginada de héroes, filtrada opcionalmente por categoría.
  *
- * @param page - Número de página que se desea consultar.
- * @param limit - Cantidad de héroes por página. Por defecto: 6.
- * @param category - Categoría de héroes. Por defecto: 'all' (todas).
- *
- * @returns Una promesa con la respuesta de héroes y sus imágenes completas.
+ * @param page - Página que se desea consultar.
+ * @param limit - Cantidad de héroes por página (por defecto: 6).
+ * @param category - Categoría de héroes (por defecto: 'all').
+ * @returns La respuesta de la API con las URLs completas de las imágenes.
  */
 export const getHeroesByPageAction = async (
-  page: number, // 1
+  page: number,
   limit: number = 6,
   category: string = 'all'
 ): Promise<HeroesResponse> => {
-
-  // Si el número de página no es válido, se establece la primera página.
-  if (isNaN(page)) {
+  // Garantiza que la página y el límite sean números enteros positivos.
+  if (!Number.isInteger(page) || page < 1) {
     page = 1;
   }
 
-  // Si el límite no es válido, se utiliza el valor predeterminado de 6 héroes.
-  if (isNaN(limit)) {
+  if (!Number.isInteger(limit) || limit < 1) {
     limit = 6;
   }
 
-  // Realiza la petición a la API enviando los parámetros de paginación y categoría.
-  const { data } = await heroApi.get<HeroesResponse>(`/`, {
+  // Calcula el desplazamiento y envía los filtros de paginación a la API.
+  const { data } = await heroApi.get<HeroesResponse>('/', {
     params: {
-      limit: limit,
-      offset: (page - 1) * limit, // Calcula cuántos registros debe saltar la API.
-      category: category,
+      limit,
+      offset: (page - 1) * limit,
+      category,
     },
   });
 
-  // Completa la URL de cada imagen para poder cargarla desde el servidor.
+  // Construye la URL completa de cada imagen conservando las demás propiedades.
   const heroes = data.heroes.map((hero) => ({
-    ...hero, // Conserva todas las propiedades originales del héroe.
-    image: `${BASE_URL}/images/${hero.image}`, // Construye la ruta completa de la imagen.
+    ...hero,
+    image: `${BASE_URL}/images/${hero.image}`,
   }));
 
-  // Retorna la respuesta original conservando sus propiedades
-  // y reemplazando la lista de héroes por la versión con imágenes completas.
+  // Conserva los datos de paginación y reemplaza la lista por los héroes transformados.
   return {
     ...data,
-    heroes: heroes,
+    heroes,
   };
 };
