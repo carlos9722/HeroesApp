@@ -1,5 +1,5 @@
 
- // Componentes de pestañas para organizar el contenido por categorías.
+// Componentes de pestañas para organizar el contenido por categorías.
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 // Componentes reutilizables para la presentación de la página.
@@ -14,12 +14,12 @@ import { HeroGrid } from '@/heroes/components/HeroGrid';
 // Hooks de React para gestionar estados y memorizar valores calculados.
 import { useMemo, useState } from 'react';
 
-// Hook personalizado para obtener héroes mediante paginación.
+// Hooks personalizados para obtener héroes y su resumen estadístico.
 import { usePaginatedHero } from '@/heroes/hooks/usePaginatedHero';
+import { useHeroSummary } from '@/heroes/hooks/useHeroSummary';
 
 // Hook de React Router para consultar y modificar los parámetros de la URL.
 import { useSearchParams } from 'react-router';
-import { useHeroSummary } from '@/heroes/hooks/useHeroSummary';
 
 /**
  * Página principal de la aplicación.
@@ -47,10 +47,11 @@ export const HomePage = () => {
     return validTabs.includes(activeTab) ? activeTab : 'all';
   }, [activeTab]);
 
-  // Consulta los héroes utilizando los parámetros de paginación y categoría.
+  // Obtiene los héroes según los parámetros de paginación y categoría.
   // El operador + convierte los valores de página y límite de string a number.
   const { data: heroesResponse } = usePaginatedHero(+page, +limit, category);
 
+  // Obtiene los totales y estadísticas generales para mostrarlos en la página.
   const { data: summary } = useHeroSummary();
 
 
