@@ -3,11 +3,20 @@ import { Badge } from '@/components/ui/badge';
 import { Users, Heart, Zap } from 'lucide-react';
 import { HeroStatCard } from './HeroStatCard';
 import { useHeroSummary } from '../hooks/useHeroSummary';
+import { use } from 'react';
+import { FavoriteHeroContext } from '../context/FavoriteHeroContext';
 
 export const HeroStats = () => {
 
   // Obtiene el resumen estadístico de los héroes desde el Hook personalizado.
   const { data: summary } = useHeroSummary();
+
+  const { favoriteCount } = use(FavoriteHeroContext);
+
+
+  if (!summary) {
+    return <div>Loading...</div>;
+  }
 
   return (
     // Distribución adaptable de las tarjetas estadísticas.
@@ -33,8 +42,10 @@ export const HeroStats = () => {
         title="Favoritos"
         icon={<Heart className="h-4 w-4 text-muted-foreground" />}
       >
-        <div className="text-2xl font-bold text-red-600">3</div>
-        <p className="text-xs text-muted-foreground">18.8% of total</p>
+        <div className="text-2xl font-bold text-red-600">{favoriteCount}</div>
+        <p className="text-xs text-muted-foreground">
+          {((favoriteCount / summary.totalHeroes) * 100).toFixed(2)}% of total
+        </p>
       </HeroStatCard>
 
       {/* Personaje con mayor puntuación de fuerza. */}

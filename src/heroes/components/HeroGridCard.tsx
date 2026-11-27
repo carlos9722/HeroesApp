@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import type { Hero } from '../types/hero.interface';
+import { FavoriteHeroContext } from '../context/FavoriteHeroContext';
+import { use } from 'react';
 
 interface Props {
   hero: Hero;
@@ -14,6 +16,9 @@ interface Props {
 
 export const HeroGridCard = ({ hero }: Props) => {
   const navigate = useNavigate();
+
+  // Obtiene las funciones del contexto para consultar y actualizar los favoritos.
+  const { isFavorite, toggleFavorite } = use(FavoriteHeroContext);
 
   // Redirige al detalle del héroe utilizando su slug como identificador.
   const handleClick = () => {
@@ -56,16 +61,19 @@ export const HeroGridCard = ({ hero }: Props) => {
           {hero.universe}
         </Badge>
 
-        {/* Acción visual para marcar el héroe como favorito. */}
+        {/* Permite agregar o quitar el héroe de la lista de favoritos. */}
         <Button
           size="sm"
           variant="ghost"
           className="absolute bottom-3 right-3 bg-white/90 hover:bg-white"
+          onClick={() => toggleFavorite(hero)}
         >
-          <Heart className="h-4 w-4 fill-red-500 text-red-500" />
+          <Heart className={`h-4 w-4 ${
+              isFavorite(hero) ? 'fill-red-500 text-red-500' : 'text-gray-500'
+            }`} />
         </Button>
 
-        {/* Acceso visual a los detalles del héroe. */}
+        {/* Muestra el icono de acceso a los detalles del héroe. */}
         <Button
           size="sm"
           variant="ghost"

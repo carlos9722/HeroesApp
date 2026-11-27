@@ -11,8 +11,8 @@ import { CustomBreadcrumbs } from '@/components/custom/CustomBreadcrumbs';
 import { HeroStats } from '@/heroes/components/HeroStats';
 import { HeroGrid } from '@/heroes/components/HeroGrid';
 
-// Hooks de React para gestionar estados y memorizar valores calculados.
-import { useMemo, useState } from 'react';
+// Hooks de React para consumir contextos y memorizar valores calculados.
+import { use, useMemo, useState } from 'react';
 
 // Hooks personalizados para obtener héroes y su resumen estadístico.
 import { usePaginatedHero } from '@/heroes/hooks/usePaginatedHero';
@@ -20,17 +20,21 @@ import { useHeroSummary } from '@/heroes/hooks/useHeroSummary';
 
 // Hook de React Router para consultar y modificar los parámetros de la URL.
 import { useSearchParams } from 'react-router';
+import { FavoriteHeroContext } from '@/heroes/context/FavoriteHeroContext';
 
 /**
  * Página principal de la aplicación.
  *
- * Permite visualizar los personajes, consultar sus categorías
- * y navegar entre los resultados mediante paginación.
+ * Permite explorar héroes y villanos, consultar favoritos
+ * y navegar entre los resultados mediante filtros y paginación.
  */
 export const HomePage = () => {
 
   // Obtiene y permite modificar los parámetros de consulta de la URL.
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // Obtiene la lista de favoritos y su cantidad desde el contexto.
+  const { favoriteCount, favorites } = use(FavoriteHeroContext);
 
   // Recupera los filtros y valores de paginación desde la URL.
   // Si no existen, utiliza los valores predeterminados.
@@ -39,9 +43,8 @@ export const HomePage = () => {
   const limit = searchParams.get('limit') ?? '6';
   const category = searchParams.get('category') ?? 'all';
 
-
-  // Valida que la pestaña seleccionada pertenezca a las categorías permitidas.
-  // useMemo evita recalcular el valor mientras activeTab no cambie.
+  // Valida la pestaña seleccionada y utiliza 'all' si no es válida.
+  // Memoriza el resultado para evitar cálculos innecesarios cuando no cambia activeTab.
   const selectedTab = useMemo(() => {
     const validTabs = ['all', 'favorites', 'heroes', 'villains'];
     return validTabs.includes(activeTab) ? activeTab : 'all';
@@ -53,7 +56,6 @@ export const HomePage = () => {
 
   // Obtiene los totales y estadísticas generales para mostrarlos en la página.
   const { data: summary } = useHeroSummary();
-
 
   return (
     <>
@@ -70,7 +72,7 @@ export const HomePage = () => {
         {/* Resumen estadístico de los personajes. */}
         <HeroStats />
 
-        {/* Navegación por categorías mediante pestañas controladas. */}
+        {/* Navegación por categorías mediante pestañas controladas por la URL. */}
         <Tabs value={selectedTab} className="mb-8">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="all"
@@ -95,7 +97,7 @@ export const HomePage = () => {
                 })
               }
             >
-              Favorites (3)
+              Favorites ({favoriteCount})
             </TabsTrigger>
             <TabsTrigger value="heroes"
             onClick={() =>
@@ -124,30 +126,31 @@ export const HomePage = () => {
             </TabsTrigger>
           </TabsList>
 
-          {/* Contenido correspondiente a cada categoría. */}
+          {/* Contenido que se muestra según la pestaña seleccionada. */}
           <TabsContent value="all">
-            {/* Lista de todos los personajes. */}
+            {/* Muestra todos los personajes obtenidos. */}
             <HeroGrid heroes={heroesResponse?.heroes ?? []} />
           </TabsContent>
           <TabsContent value="favorites">
-            {/* Lista de personajes favoritos. */}
-            <h1>Favoritos!!!</h1>
-            <HeroGrid heroes={heroesResponse?.heroes ?? []} />
+            {/* Muestra únicamente los personajes guardados como favoritos. */}
+            <HeroGrid heroes={favorites} />
           </TabsContent>
           <TabsContent value="heroes">
-            {/* Lista de superhéroes. */}
+            {/* Muestra los personajes pertenecientes a la categoría de héroes. */}
             <h1>Héroes</h1>
             <HeroGrid heroes={heroesResponse?.heroes ?? []} />
           </TabsContent>
           <TabsContent value="villains">
-            {/* Lista de villanos. */}
+            {/* Muestra los personajes pertenecientes a la categoría de villanos. */}
             <h1>Villanos</h1>
             <HeroGrid heroes={heroesResponse?.heroes ?? []} />
           </TabsContent>
         </Tabs>
 
-        {/* Controles de navegación entre páginas de resultados. */}
-        <CustomPagination totalPages={heroesResponse?.pages ?? 1} />
+        {/* Muestra la paginación excepto cuando se consultan los favoritos. */}
+        {selectedTab !== 'favorites' && (
+          <CustomPagination totalPages={heroesResponse?.pages ?? 1} />
+        )}
       </>
     </>
   );
